@@ -47,7 +47,7 @@ This gives every node in the network a **native freshness signal** (the `updated
 |---|---|---|---|
 | Persistence model | Database default — accounts persist until someone acts | Current state is mutable; the complete operation history is public onchain | Signed current state is live only while it remains available and valid |
 | Dead/dormant nodes | Accumulate until the platform removes them | Follow lists and their histories outlive abandoned wallets | Stop counting as current after publication expires or becomes unreachable |
-| Identity requirement | Platform account | Ethereum address; ENS is an optional complementary name/profile layer, not a requirement | Free Ed25519/profile keypair; `.bso`/`.eth` names optional |
+| Identity requirement | Platform account | Ethereum address; ENS is an optional complementary name/profile layer, not a requirement | Free Ed25519/profile keypair; `.bso` names optional |
 | Edge cost | Free click | Wallet interaction and gas for an onchain write; multiple list operations can be batched | Signed P2P state; no per-edge chain fee |
 | Enrollment | Platform controls account creation | Any Ethereum address can be followed, tagged, muted, or blocked without participating | An active profile node requires its own signed publication; inbound references to unpublished identities remain dangling |
 | Safety state | Private to the platform, but platform-controlled | `block` and `mute` are standardized public list-record tags | Blocks, mutes, private groups, and safety notes stay local/private |
@@ -120,8 +120,8 @@ The Googlebot analogy is right, with one substitution: on the web the recursive 
    │                          │     walk an author's history backwards
    │                          │     into communities we've never seen
    │                          │  b) links/mentions in content
-   │                          │     (community addrs, .bso/.eth names)
-   │                          │  c) name resolution (.bso/.eth → keys)
+   │                          │     (community addrs, .bso names)
+   │                          │  c) name resolution (.bso → keys)
    │                          │  d) curated lists & future multisubs
    └────────────┬─────────────┘
                 │
