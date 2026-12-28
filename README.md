@@ -2,7 +2,7 @@
 
 > **Status:** thesis / project exploration — no code yet.
 > **Date:** 2026-07-13
-> **Last reviewed:** 2026-08-08
+> **Last reviewed:** 2026-12-28
 > **One-liner:** an open crawler and graph service that recursively maps the Bitsocial network — authors, communities, interactions — from public protocol data, with **liveness** as a first-class dimension of the graph.
 > **Architecture decision:** [DECISION.md](DECISION.md) records the accepted direction for profiles, follows, privacy, availability, and graph snapshots. It is pre-BSIP and non-normative.
 
@@ -152,6 +152,7 @@ The Googlebot analogy is right, with one substitution: on the web the recursive 
 1. **Automated directories and multisubs.** The `lists` README already promises curation "will be automated by voting"; the pkc-js README describes a not-yet-implemented `search` multisub of "thousands of semi-curated communities." A graph service with liveness + activity + interaction-weight signals can *generate* those lists — crawler output becomes multisub input. This is the near-term, ecosystem-needed deliverable: discovery is the acknowledged unsolved gap in the protocol today.
 2. **Cross-network search and profiles.** The indexer searches within communities it's told about; the graph layer adds "which communities exist, which are alive, who is where" — and author pages (for non-pseudonymous surfaces) assembled from chains.
 3. **Follower/following counts and mutuals.** A profile can publish its own signed outbound follow list, but it cannot authoritatively state how many other profiles follow it. That inbound relation is distributed across the network and requires inverse indexing. Bitsocial Graph is therefore necessary infrastructure for familiar social UX even when profiles and follows themselves are pure P2P.
+   The same applies to **star counts** on [GitCommons](https://github.com/bitsocialnet/gitcommons). Stars and follows should share one format, so one graph serves every app. See [DECISION.md](DECISION.md#stars).
 4. **The substrate for Phase 2 feeds.** "Swappable feeds and algorithms" (Forge master plan) presuppose a graph to compute over. Recommendation-as-a-marketplace needs a commodity graph layer underneath — this is it.
 5. **A network observatory.** Live/dead dashboards, growth and decay curves, seeder coverage maps — the empirical answer to "how does the Bitsocial social graph evolve over time," measured rather than speculated. (Natural fit alongside `stats.bitsocial.net`.)
 6. **Design input for the follows BSIP.** Building the crawler first reveals exactly what Phase-2 profiles should publish to be graphable. Current `pkc-js` work points toward profiles configured from delegated community primitives after crossposts land; the v3 experiment should follow that work without prematurely freezing its wire shape.
@@ -164,6 +165,7 @@ Counts should be computed from verifiable edges, never accepted as self-reported
 |---|---|---|
 | `followingCount` | Count the profile's newest valid signed outbound edges | Can be derived locally once the complete current follow list is available |
 | `followersCount` | Invert newest valid signed outbound edges published by other profiles | Requires a crawler, indexer, or graph provider with stated coverage |
+| `starsCount` | Invert newest valid signed stars published by profiles | Same as `followersCount`: a project cannot report its own |
 | active/weighted followers | Apply liveness, challenge, age, interaction, or optional economic-signal rules | Provider policy; useful for ranking, never protocol consensus |
 
 This prevents a user from spoofing a count by writing `followersCount: 1000000` into their own profile. It does not eliminate sybil inflation: many real keypairs can still publish signed follows. Providers should therefore expose the raw count for ordinary social UX and may additionally expose clearly labeled active or weighted counts. Every response should identify the provider, `asOf` time, ruleset/version, count type, coverage, and enough snapshot or source provenance to reproduce the result.
@@ -179,6 +181,8 @@ Forge's framing is "the blacksmith, not the landlord" — it forges tools for th
 - **APIs with exit** — same principle as Forge RPC's custody/exit story; a natural product line beside `rpc.bitsocialforge.com`.
 
 Forge can run a convenient default provider, while other companies, communities, and users run competing providers or local instances. A pubsub-voted provider list could help clients discover and rank those services. Voting should select *which provider and ruleset a client trusts*; it must not vote a follower count into truth. Counts remain derived from signed edge records under disclosed currentness and coverage rules.
+
+One public list of graphs could later serve every app, separate from the choice of feed. View counts, as on WeTube, are not signed and stay outside the graph. See [choosing a graph](DECISION.md#choosing-a-graph).
 
 Master-plan mapping: Phase 2 needs the graph (follows, feeds); Phase 4 explicitly lists **discovery** among the services to pluralize. Bitsocial Graph is the first mover in that category, built to be one-of-many.
 
@@ -237,7 +241,7 @@ There's a historical rhyme worth noticing: land registries and name registries a
 | **v1 — Community graph** | Recursive expansion via author chains + content links; community↔community edges; shared-author/shared-moderator affinity; **auto-generated directory rankings** offered back to `lists` | v0 |
 | **v2 — Author graph** | Assembled author views on linkable (non-pseudonymous) surfaces; observed interaction graph; optional wallet/`.bso` enrichment from Bitsocial Chain (§8) | v1, Seedit growth |
 | **v3 — Profile-state experiment** | Follow the evolving `pkc-js` profile-as-configured-community design; test signed current state, delegation, expiry/currentness, and cache/seed behavior without standardizing follows prematurely | v1 learnings; crossposts/profile work; no BSIP required for an experiment |
-| **v4 — Follows and provider API** | Ingest standardized public follow lists; expose raw and labeled active/weighted follower counts, mutuals, tips/awards when Phase 3 ships, and feed/recommendation inputs | v3 evidence; follow/profile BSIP; at least two compatible providers |
+| **v4 — Follows, stars and provider API** | Ingest standardized public follow and star lists; expose raw and labeled active/weighted counts with the signed records behind them, mutuals, tips/awards when Phase 3 ships, and feed/recommendation inputs | v3 evidence; follow/profile BSIP; at least two compatible providers |
 
 ---
 
