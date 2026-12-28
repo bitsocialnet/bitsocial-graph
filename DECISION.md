@@ -2,7 +2,7 @@
 
 > **Status:** accepted direction; pre-BSIP and non-normative
 > **Decision date:** 2026-08-03
-> **Last reviewed:** 2026-08-08
+> **Last reviewed:** 2026-12-28 (added stars, checkable counts and choosing a graph)
 > **Related research:** [README.md](README.md)
 
 ## Decision
@@ -87,6 +87,24 @@ Initial semantics:
 
 The exact stable profile identifier, key-rotation rules, and page encoding remain open BSIP questions.
 
+## Stars
+
+A star is a public statement that a person recommends a thing, such as a repository on [GitCommons](https://github.com/bitsocialnet/gitcommons). A follow points at a profile and a star points at a thing. Everything else should be the same: both are signed by the profile, stored with its current state, and removed by leaving them out of the newest list.
+
+**Stars and follows should share one format across Bitsocial apps.** One graph provider can then serve all of them, and a follow made in one app counts in the others. Apps should not define their own.
+
+```text
+StarEdge
+  targetType
+  targetId
+  createdAt (open question)
+```
+
+- `targetId` must be stable and unambiguous, such as a key or content address. A bare name like `owner/repo` is not enough, because two people can publish the same one. Each app documents its target types.
+- Stars, like follows, stay out of Bitsocial Chain state.
+- An app that kept stars or follows privately on a device must ask before publishing them.
+- Timestamps are unsettled. The first follow format should not require them, but "recently starred" and burst detection need them for stars.
+
 ## Ownership and delegation
 
 Bitsocial should reuse EFP's useful separation of concerns without copying the list NFT:
@@ -152,9 +170,27 @@ A profile can prove only its own current outbound follow state. It cannot author
 - providers may expose raw counts plus clearly labeled active or weighted counts, but the weighting rules remain provider policy;
 - every count response identifies its provider, `asOf` time, ruleset/version, count type, coverage, and snapshot or source provenance.
 
+The same rules apply to star counts: a project cannot report its own.
+
+**Counts must be checkable.** On request, a provider supplies the current signed records behind a raw count, so a client can verify a sample or the whole set. A weighted count also names the rule that included or excluded an account. This covers current records only and does not change the [snapshot content policy](#snapshot-content-policy).
+
+**Answers can be combined.** A provider may miss records, so a client or another provider can merge several answers. For each profile, the highest valid sequence wins. Taking the union of all signatures would be wrong, because it brings back removed follows and stars.
+
 Signed edges prevent a user from inventing a scalar count, but they do not prevent sybil rings from publishing many authentic follows. Clients must not present a provider's coverage or weighting choice as protocol consensus.
 
 Forge may operate a convenient default provider, while companies, communities, and users operate alternatives or local instances. A pubsub-voted provider registry may help clients discover or rank providers. Such voting chooses a provider and ruleset; it does not vote a count into truth.
+
+### Choosing a graph
+
+Apps should show one number from a good default and keep the provider in settings. Honest providers with the same rules and similar coverage should show nearly the same raw count. They differ mainly in which accounts they treat as fake, so filtered counts are labeled.
+
+Later, one public list of graphs could serve every Bitsocial app, in the way the flagship app plans a marketplace of feed algorithms. An operator can be a company, a community or a person at home, and can use any storage, including a chain, as long as it returns the same signed records.
+
+Graphs and feeds are separate choices. A graph answers "who follows or starred this". A [feed provider](https://github.com/bitsocialnet/bitsocial-feed-provider) decides what to show first, and can build on any graph.
+
+### View counts are not graph edges
+
+A view is passive and nobody signs it, so a view count cannot be checked the way a star count can. Apps such as [WeTube](https://github.com/bitsocialnet/wetube) need view providers that people choose to trust. The same operator may run both, but clients must show whose number a view count is and never present it as verified.
 
 ## Snapshot content policy
 
@@ -234,6 +270,7 @@ Write the standard from empirical evidence. Before treating it as infrastructure
 - A user can change graph provider or self-host without changing identity.
 - Independent providers can explain and reproduce declared current edges.
 - Following counts derive from the profile's signed current outbound edges; follower counts identify provider, time, ruleset, type, and coverage.
+- A client can verify a raw count from the current signed records its provider supplies.
 - Raw, active, and weighted counts are visibly distinct, and no profile can self-report an authoritative follower scalar.
 - No team or multisig can globally pause the social protocol.
 - Pseudonymity modes remain outside the linkable author graph.
@@ -249,6 +286,8 @@ Write the standard from empirical evidence. Before treating it as infrastructure
 7. When does an optional `.bso` anchor follow a person, a root key, or a transferable name?
 8. What evidence is sufficient for two providers to demonstrate compatible current-state derivation?
 9. What provider response and snapshot formats make follower counts independently reproducible without requiring a permanent raw edge archive?
+10. Do stars belong in the profile/follow BSIP or in one that extends it, and which target types come first?
+11. Should stars carry a creation time when follows do not?
 
 ## Non-goals
 
