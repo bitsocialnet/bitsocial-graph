@@ -174,7 +174,7 @@ The same rules apply to star counts: a project cannot report its own.
 
 **Counts must be checkable.** On request, a provider supplies the current signed records behind a raw count, so a client can verify a sample or the whole set. A weighted count also names the rule that included or excluded an account. This covers current records only and does not change the [snapshot content policy](#snapshot-content-policy).
 
-**Answers can be combined.** A provider may miss records, so a client or another provider can merge several answers. For each profile, the highest valid sequence wins. Taking the union of all signatures would be wrong, because it brings back removed follows and stars.
+**Answers can be combined.** A provider may miss records, so a client or another provider can merge several answers. Merging only the records that support a count is not enough: a provider that saw a star removed simply leaves that profile out, so another provider's older record would bring the star back. Before counting, the merger must therefore get the newest signed state of every profile found in any answer, from the providers or from the profile itself, including state that no longer contains the edge. The highest valid sequence wins. A profile whose newest state cannot be resolved is reported as unconfirmed.
 
 Signed edges prevent a user from inventing a scalar count, but they do not prevent sybil rings from publishing many authentic follows. Clients must not present a provider's coverage or weighting choice as protocol consensus.
 
@@ -184,7 +184,7 @@ Forge may operate a convenient default provider, while companies, communities, a
 
 Apps should show one number from a good default and keep the provider in settings. Honest providers with the same rules and similar coverage should show nearly the same raw count. They differ mainly in which accounts they treat as fake, so filtered counts are labeled.
 
-Later, one public list of graphs could serve every Bitsocial app, in the way the flagship app plans a marketplace of feed algorithms. An operator can be a company, a community or a person at home, and can use any storage, including a chain, as long as it returns the same signed records.
+Later, one public list of graphs could serve every Bitsocial app, in the way the flagship app plans a marketplace of feed algorithms. An operator can be a company, a community or a person at home, and can choose its own storage as long as it returns the same signed records. Bitsocial Chain is excluded, as set out in [its permitted roles](#bitsocial-chains-permitted-roles). A provider that uses another chain should say so, because records written there cannot be removed.
 
 Graphs and feeds are separate choices. A graph answers "who follows or starred this". A [feed provider](https://github.com/bitsocialnet/bitsocial-feed-provider) decides what to show first, and can build on any graph.
 
