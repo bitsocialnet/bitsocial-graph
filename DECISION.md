@@ -172,7 +172,7 @@ A profile can prove only its own current outbound follow state. It cannot author
 
 The same rules apply to star counts: a project cannot report its own.
 
-**Counts must be checkable.** On request, a provider supplies the current signed records behind a raw count, so a client can verify a sample or the whole set. A weighted count also names the rule that included or excluded an account. This covers current records only and does not change the [snapshot content policy](#snapshot-content-policy).
+**Counts must be checkable.** On request, a provider supplies the current signed records behind a raw count, so a client can check a sample or the whole set. A signature proves that a record is authentic, not that it is still current: a stale or dishonest provider could keep serving a star that was removed. To confirm currentness, the client resolves the profile's newest state from the profile itself or another provider. A weighted count also names the rule that included or excluded an account. This covers current records only and does not change the [snapshot content policy](#snapshot-content-policy).
 
 **Answers can be combined.** A provider may miss records, so a client or another provider can merge several answers. Merging only the records that support a count is not enough: a provider that saw a star removed simply leaves that profile out, so another provider's older record would bring the star back. Before counting, the merger must therefore get the newest signed state of every profile found in any answer, from the providers or from the profile itself, including state that no longer contains the edge. The highest valid sequence wins. A profile whose newest state cannot be resolved is reported as unconfirmed.
 
@@ -270,7 +270,7 @@ Write the standard from empirical evidence. Before treating it as infrastructure
 - A user can change graph provider or self-host without changing identity.
 - Independent providers can explain and reproduce declared current edges.
 - Following counts derive from the profile's signed current outbound edges; follower counts identify provider, time, ruleset, type, and coverage.
-- A client can verify a raw count from the current signed records its provider supplies.
+- A client can check that the records behind a raw count are authentic, and confirm that they are current by resolving the profiles' newest state.
 - Raw, active, and weighted counts are visibly distinct, and no profile can self-report an authoritative follower scalar.
 - No team or multisig can globally pause the social protocol.
 - Pseudonymity modes remain outside the linkable author graph.
